@@ -194,6 +194,7 @@ internal class SidebarController(private val host: Service) :
         private var down = 0f
         private var downX = 0f
         private var gesture = SidebarGesture.TAP
+        private var lastTapTime = 0L
 
         override fun onTouch(view: View, event: MotionEvent): Boolean {
             val pill = view as? SidebarHandleView
@@ -204,7 +205,6 @@ internal class SidebarController(private val host: Service) :
                 if (gesture == SidebarGesture.OPEN) {
                     pill?.setExpanded(false)
                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    showPicker()
                     return true
                 }
             }
@@ -232,8 +232,14 @@ internal class SidebarController(private val host: Service) :
                         applyOffset(end)
                         prefs.edit { putInt(offsetKey, end) }
                     } else if (gesture == SidebarGesture.TAP) {
-                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        view.performClick()
+                        val now = event.eventTime
+                        if (lastTapTime != 0L && now - lastTapTime <= 350L) {
+                            lastTapTime = 0L
+                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            view.performClick()
+                        } else {
+                            lastTapTime = now
+                        }
                     }
                 }
             }
